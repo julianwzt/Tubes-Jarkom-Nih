@@ -1,0 +1,6 @@
+HTTP/1.1 404 Not Found
+Content-Type: text/html; charset=utf-8
+Content-Length: 33
+Connection: close
+
+<h1>404 File Tidak Ditemukan</h1>
