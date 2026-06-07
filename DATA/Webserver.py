@@ -3,9 +3,17 @@ import threading
 import os
 import datetime
 
-HOST = '127.0.0.1'
+# Berubah: 0.0.0.0 agar bisa diakses dari IP Wi-Fi / perangkat lain
+HOST = '0.0.0.0' 
 TCP_PORT = 8000
 UDP_PORT = 9000
+LOG_FILE = "log_error_webserver.txt"
+
+def catat_log(pesan):
+    """Fungsi untuk nge-print ke terminal sekaligus save ke file TXT"""
+    print(pesan)
+    with open(LOG_FILE, "a") as f:
+        f.write(pesan + "\n")
 
 def tangani_klien_tcp(client_socket, alamat):
     try:
@@ -23,12 +31,12 @@ def tangani_klien_tcp(client_socket, alamat):
 
         if '?' in path:
             path = path.split('?')[0]
-
         if path == '/':
             path = '/index.html'
 
         nama_file = path.lstrip('/')
-        waktu_sekarang = datetime.datetime.now().strftime("%H:%M:%S")
+        waktu_sekarang = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        waktu_http = datetime.datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S GMT")
 
         if os.path.exists(nama_file):
             with open(nama_file, 'rb') as f:
@@ -44,26 +52,33 @@ def tangani_klien_tcp(client_socket, alamat):
             else:
                 tipe_konten = "text/html; charset=utf-8"
 
+            # REVISI 2: HEADER DILENGKAPI BIAR WIRESHARK SENENG
             header = "HTTP/1.1 200 OK\r\n"
+            header += f"Date: {waktu_http}\r\n"
+            header += "Server: PythonSocket-Webserver/1.0\r\n"
             header += f"Content-Type: {tipe_konten}\r\n"
             header += f"Content-Length: {len(isi_file)}\r\n"
-            header += "Connection: close\r\n\r\n"
+            header += "Connection: keep-alive\r\n\r\n" 
 
             client_socket.sendall(header.encode('utf-8') + isi_file)
-            print(f"[TCP LOG] {waktu_sekarang} | {alamat[0]} minta {path} -> Status 200 OK")
+            catat_log(f"[TCP LOG] {waktu_sekarang} | {alamat[0]}:{alamat[1]} sukses akses {path} (200 OK)")
 
         else:
             pesan_error = "<h1>404 File Tidak Ditemukan</h1>"
             header = "HTTP/1.1 404 Not Found\r\n"
+            header += f"Date: {waktu_http}\r\n"
+            header += "Server: PythonSocket-Webserver/1.0\r\n"
             header += "Content-Type: text/html; charset=utf-8\r\n"
             header += f"Content-Length: {len(pesan_error)}\r\n"
             header += "Connection: close\r\n\r\n"
 
             client_socket.sendall(header.encode('utf-8') + pesan_error.encode('utf-8'))
-            print(f"[TCP LOG] {waktu_sekarang} | {alamat[0]} minta {path} -> Status 404 Not Found")
+            catat_log(f"[TCP LOG] {waktu_sekarang} | {alamat[0]}:{alamat[1]} gagal akses {path} (404 Not Found)")
 
     except Exception as e:
-        print(f"[TCP Error] dari {alamat}: {e}")
+        # REVISI 1: LOG ERROR DISIMPAN KE FILE
+        waktu = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        catat_log(f"[ERROR] {waktu} | Terjadi kesalahan dari {alamat}: {e}")
     finally:
         client_socket.close()
 
@@ -72,7 +87,7 @@ def jalankan_server_tcp():
     sock_tcp.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1) 
     sock_tcp.bind((HOST, TCP_PORT))
     sock_tcp.listen(5)
-    print(f"[*] Web Server (TCP) siap nerima tamu di port {TCP_PORT}")
+    catat_log(f"[*] Web Server (TCP) listening on {HOST}:{TCP_PORT}")
 
     while True:
         klien, alamat = sock_tcp.accept()
@@ -82,14 +97,19 @@ def jalankan_server_tcp():
 def jalankan_server_udp():
     sock_udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock_udp.bind((HOST, UDP_PORT))
-    print(f"[*] QoS Echo Server (UDP) siap ditabrak di port {UDP_PORT}")
+    catat_log(f"[*] QoS Echo Server (UDP) listening on {HOST}:{UDP_PORT}")
 
     while True:
-        pesan, alamat = sock_udp.recvfrom(1024)
-        sock_udp.sendto(pesan, alamat)
+        try:
+            pesan, alamat = sock_udp.recvfrom(1024)
+            sock_udp.sendto(pesan, alamat)
+        except Exception as e:
+            waktu = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            catat_log(f"[UDP ERROR] {waktu} | Error dari {alamat}: {e}")
 
 if __name__ == "__main__":
-    print("--- Memulai Sistem ---")
+    catat_log("\n" + "="*30)
+    catat_log("--- Memulai Sistem ---")
     
     t1 = threading.Thread(target=jalankan_server_tcp)
     t2 = threading.Thread(target=jalankan_server_udp)
