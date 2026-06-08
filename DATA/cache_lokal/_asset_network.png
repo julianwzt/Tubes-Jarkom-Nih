@@ -1,0 +1,8 @@
+HTTP/1.1 404 Not Found
+Date: Mon, 08 Jun 2026 14:07:00 GMT
+Server: PythonSocket-Webserver/1.0
+Content-Type: text/html; charset=utf-8
+Content-Length: 33
+Connection: close
+
+<h1>404 File Tidak Ditemukan</h1>

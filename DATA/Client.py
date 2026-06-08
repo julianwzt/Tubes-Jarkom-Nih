@@ -4,13 +4,15 @@ import time
 
 PROXY_HOST = '127.0.0.1'
 PROXY_PORT = 8080
-SERVER_HOST = '127.0.0.1'
+SERVER_HOST = '0.0.0.0'
 UDP_PORT = 9000
 
 def run_tcp(path):
     print(f"Meminta file {path} via Proxy TCP...")
     client_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
+        start_time = time.time()
+        
         client_sock.connect((PROXY_HOST, PROXY_PORT))
         request = f"GET {path} HTTP/1.1\r\nHost: {PROXY_HOST}\r\nConnection: close\r\n\r\n"
         client_sock.sendall(request.encode('utf-8'))
@@ -22,12 +24,17 @@ def run_tcp(path):
                 break
             response += chunk
             
+        end_time = time.time()
+        waktu_respon = (end_time - start_time) * 1000 #
+            
         print("\n=== RESPONSE HEADER & KONTEN ===")
         try:
-            print(response.decode('utf-8')[:500])
+            print(response.decode('utf-8')[:300])
         except:
-            print(response[:500], "\n... [Data Biner Gambar] ...")
-        print("\n================================")
+            print(response[:300], "\n... [Data Biner Gambar] ...")
+        print("================================")
+        
+        print(f">>> WAKTU RESPONS: {waktu_respon:.2f} ms <<<")
         
     except Exception as e:
         print(f"Gagal koneksi TCP: {e}")
@@ -36,7 +43,7 @@ def run_tcp(path):
 
 def run_udp():
     client_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    client_sock.settimeout(1.0)
+    client_sock.settimeout(1.0) 
     
     rtt_list = []
     packet_loss_count = 0
@@ -64,7 +71,7 @@ def run_udp():
         print(f"RTT Min  : {min(rtt_list):.2f} ms")
         print(f"RTT Avg  : {sum(rtt_list)/len(rtt_list):.2f} ms")
         print(f"RTT Max  : {max(rtt_list):.2f} ms")
-
+        
         if len(rtt_list) > 1:
             jitters = [abs(rtt_list[i] - rtt_list[i-1]) for i in range(1, len(rtt_list))]
             avg_jitter = sum(jitters) / len(jitters)
@@ -79,7 +86,7 @@ def run_udp():
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        print("Format salah! Gunakan salah satu:")
+        print("Format salah! Gunakan:")
         print("1. python client.py -mode tcp [path_file]")
         print("2. python client.py -mode udp")
         sys.exit()
