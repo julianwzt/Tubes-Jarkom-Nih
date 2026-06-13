@@ -1,0 +1,6 @@
+
+==============================
+--- Memulai Sistem ---
+[*] QoS Echo Server (UDP) listening on 0.0.0.0:9000
+[TCP LOG] 2026-06-11 22:04:24 | 10.49.116.129:62531 sukses akses /assets/network.png (200 OK)
+[TCP LOG] 2026-06-11 22:04:25 | 10.49.116.129:58658 gagal akses /favicon.ico (404 Not Found)

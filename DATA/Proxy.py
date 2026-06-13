@@ -3,7 +3,8 @@ import threading
 import os
 
 PROXY_PORT = 8080
-SERVER_HOST = '127.0.0.1'
+PROXY_HOST = #'isi IP Proxy'
+SERVER_HOST = #'isi IP Web Server'
 SERVER_PORT = 8000
 CACHE_DIR = "cache_lokal"
 
@@ -62,7 +63,7 @@ def handle_client(client_socket, client_addr):
 def start_proxy():
     proxy_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     proxy_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    proxy_socket.bind(('127.0.0.1', PROXY_PORT))
+    proxy_socket.bind((PROXY_HOST, PROXY_PORT))
     proxy_socket.listen(5)
     print(f"[*] Proxy Server jalan di port {PROXY_PORT}")
 

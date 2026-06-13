@@ -2,9 +2,9 @@ import socket
 import sys
 import time
 
-PROXY_HOST = '127.0.0.1'
+PROXY_HOST = #'isi IP Proxy'
 PROXY_PORT = 8080
-SERVER_HOST = '0.0.0.0'
+SERVER_HOST = #'isi IP Web Server'
 UDP_PORT = 9000
 
 def run_tcp(path):
